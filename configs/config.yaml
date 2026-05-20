@@ -1,0 +1,139 @@
+# ─────────────────────────────────────────────────────────────
+#  SafeGuard AI — Central Configuration  (v3.0)
+# ─────────────────────────────────────────────────────────────
+
+app:
+  name: "SafeGuard AI"
+  version: "3.0.0"
+  debug: false
+  log_level: "INFO"          # DEBUG | INFO | WARNING | ERROR
+
+# ── Model ────────────────────────────────────────────────────
+model:
+  weights: "models/yolov12x.pt"
+  reid_weights: "models/deepsort_reid.pt"
+  device: "auto"
+  imgsz: 320                 # Smaller for faster inference
+  conf_threshold: 0.45
+  iou_threshold: 0.50
+  half_precision: true
+  warmup_iterations: 3
+
+# ── DeepSORT Tracker ─────────────────────────────────────────
+tracker:
+  max_age: 30                # frames before track is removed
+  n_init: 3                  # frames to confirm a new track
+  max_cosine_distance: 0.3
+  nn_budget: 100
+  embedder: "mobilenet"      # mobilenet | torchreid | clip
+  embedder_gpu: true
+
+# ── Safety Rules ─────────────────────────────────────────────
+safety:
+  required_ppe:              # PPE required in ALL zones
+    - helmet
+    - safety_vest
+
+  # Grace period before a missing-PPE violation fires (seconds)
+  grace_period_seconds: 5
+
+  # How many consecutive missing detection frames = confirmed absent
+  # Set to 3 for video mode, 1 for image mode
+  missing_frames_threshold: 3
+
+  # IOU overlap threshold for helmet↔person association
+  # Higher threshold (0.30) ensures helmets are correctly matched to workers
+  helmet_head_iou_threshold: 0.30
+
+  # Per-zone PPE rules (override global)
+  zones:
+    general:
+      required: [helmet, safety_vest, safety_boots, gloves]
+      polygon: null          # null = entire frame (fallback zone)
+
+# ── Camera / Video ───────────────────────────────────────────
+#
+#  Add / remove entries to support multiple cameras.
+#  Each entry appears in the dashboard camera selector dropdown.
+#
+#  source: int  = USB/webcam device index (0, 1, 2…)
+#          str  = RTSP stream URL ("rtsp://user:pass@host/stream")
+#               = local video file path ("recordings/footage.mp4")
+#
+camera:
+  sources:
+    - id: 0
+      name: "Main Floor Webcam"
+      source: 0
+      fps_target: 30
+      resolution: [1280, 720]
+
+  reconnect_delay: 5         # seconds between reconnect attempts
+  buffer_size: 1             # Minimum buffer (1 = always latest frame, no lag)
+
+# ── Alerts ───────────────────────────────────────────────────
+alerts:
+  cooldown_seconds: 5        # 5 second gap between repeated alerts per worker
+  channels:
+    console: true
+    log_file: true
+    email:
+      enabled: false
+      smtp_host: "smtp.gmail.com"
+      smtp_port: 587
+      sender: "safety@yourcompany.com"
+      recipients: ["supervisor@yourcompany.com"]
+    webhook:
+      enabled: false
+      url: "https://hooks.slack.com/services/YOUR/WEBHOOK/URL"
+      method: "POST"
+    buzzer:
+      enabled: false
+      gpio_pin: 17           # Raspberry Pi GPIO
+
+# ── Logging ──────────────────────────────────────────────────
+logging:
+  violation_log: "logs/violations.log"
+  system_log: "logs/system.log"
+  metrics_log: "logs/metrics.log"
+  max_bytes: 10485760        # 10 MB per log file
+  backup_count: 5
+  format: "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
+
+# ── Dashboard ────────────────────────────────────────────────
+dashboard:
+  host: "0.0.0.0"
+  port: 8501
+  update_interval_ms: 50    # Target ~20 Hz UI update
+  max_alerts_display: 30
+  export_dir: "exports/"
+  snapshot_dir: "exports/snapshots/"
+  video_writer:
+    enabled: false           # Set to true to record annotated output
+    output_dir: "exports/recordings/"
+    codec: "mp4v"
+    fps: 20
+
+# ── Drawing / Visualization ──────────────────────────────────
+drawing:
+  bbox_thickness: 2
+  font_scale: 0.55
+  font_thickness: 1
+  show_confidence: true
+  show_track_id: true
+  show_gear_tags: true
+  show_zone_overlay: true
+  show_fps: true
+  trail_length: 30           # track trail history frames
+
+  colors:                    # BGR values
+    compliant:   [32, 211, 160]   # teal-green
+    partial:     [36, 191, 251]   # amber-yellow (BGR: gold)
+    violation:   [36, 100, 250]   # yellow
+    helmet:      [32, 211, 160]
+    no_helmet:   [36, 100, 250]
+    vest:        [32, 211, 160]
+    no_vest:     [36, 100, 250]
+    person:      [200, 200, 200]
+    zone_safe:   [32, 211, 160]
+    zone_warn:   [0, 165, 255]

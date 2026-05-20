@@ -1,0 +1,57 @@
+# ── Python ───────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
+
+# ── Virtual Environment ─────────────────────────────────────
+venv/
+.venv/
+env/
+
+# ── IDE / Editor ─────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── Environment / Secrets ────────────────────────────────────
+.env
+
+# ── Model Weights (large binary files) ──────────────────────
+models/*.pt
+!models/.gitkeep
+!models/README.txt
+
+# ── Runtime Outputs ──────────────────────────────────────────
+logs/*.log
+logs/*.log.*
+exports/snapshots/*.jpg
+exports/snapshots/*.png
+exports/recordings/*.mp4
+exports/recordings/*.avi
+exports/reports/*.csv
+exports/reports/*.html
+exports/reports/*.json
+exports/metrics_session.csv
+
+# ── OS ───────────────────────────────────────────────────────
+Thumbs.db
+.DS_Store
+
+# ── Runtime Files ─────────────────────────────────────────────
+*.jpg
+*.jpeg
+*.png
+*.json
+status.json
+incident_log.json
+current_frame.jpg
+
+# ── Cache ────────────────────────────────────────────────────
+.pytest_cache/
+*.cache
